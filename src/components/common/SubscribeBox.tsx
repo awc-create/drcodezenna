@@ -44,7 +44,8 @@ export default function SubscribeBox() {
       setName('');
       setInterests([]);
     } else {
-      toast.error('Subscription failed.');
+      const data = await res.json().catch(() => null);
+      toast.error(data?.error || 'Subscription failed.');
     }
   };
 

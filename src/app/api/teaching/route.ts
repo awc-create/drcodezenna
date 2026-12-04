@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 type TeachingPostBody = {
   title?: string;
@@ -43,6 +44,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     const body = (await req.json()) as TeachingPostBody;
 
     // Normalize tags

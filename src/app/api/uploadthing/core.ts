@@ -1,10 +1,18 @@
 import { createUploadthing, type FileRouter } from 'uploadthing/server';
+import { UploadThingError } from 'uploadthing/server';
 import { prisma } from '@/lib/prisma';
+import { isAdmin } from '@/lib/requireAdmin';
 
 const f = createUploadthing();
 
 export const ourFileRouter = {
-  mediaUploader: f({ image: { maxFileSize: '4MB' } }).onUploadComplete(async ({ file }) => {
+  mediaUploader: f({ image: { maxFileSize: '4MB' } })
+    // Only signed-in admins may upload.
+    .middleware(async () => {
+      if (!(await isAdmin())) throw new UploadThingError('Unauthorized');
+      return {};
+    })
+    .onUploadComplete(async ({ file }) => {
     try {
       // Check by URL to avoid exact duplicate rows
       const existing = await prisma.media.findFirst({ where: { url: file.url } });

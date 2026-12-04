@@ -13,7 +13,8 @@ export default function Footer() {
   const basePath = pathname === "/" ? "/" : `/${pathname.split("/")[1]}`;
   const currentIndex = pageKeys.indexOf(basePath);
   const nextPage = pageKeys[(currentIndex + 1) % pageKeys.length];
-  const currentPageNumber = PAGE_NUMBERS[basePath] ?? "00";
+  // Unknown paths (like a 404) show no page number.
+  const currentPageNumber = PAGE_NUMBERS[basePath];
 
   const isAdmin = pathname.startsWith("/admin");
 
@@ -36,18 +37,24 @@ export default function Footer() {
             }}
           >
             <span className={styles.turnText}>Turn the page</span>
-            <span className={styles.downArrow} aria-hidden>↓</span>
+            <span className={styles.downArrow} aria-hidden>→</span>
           </span>
 
           <nav className={styles.links}>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
+            <Link href="/privacy-policy">Privacy</Link>
+            <Link href="/terms-of-service">Terms</Link>
             <Link href="/faq">FAQ</Link>
           </nav>
         </>
       )}
 
-      <span className={styles.pageNumber}>{currentPageNumber}</span>
+      <span className={styles.pageNumber}>
+        {currentPageNumber ? `Page ${currentPageNumber}` : ""}
+      </span>
+
+      <p className={styles.copyright}>
+        © {new Date().getFullYear()} Dr. Odera Ezenna. All rights reserved.
+      </p>
     </footer>
   );
 }

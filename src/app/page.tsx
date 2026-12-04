@@ -1,16 +1,21 @@
-'use client';
-
-import { useState } from 'react';
 import HeroHeader from '@/components/hero/HeroHeader';
 import FeaturedCard from '@/components/home/FeaturedCard';
-import { useHeroData } from '@/hooks/useHeroData';
+import ExpandableBio from '@/components/home/bio/ExpandableBio';
+import { getBlogPosts, getHeroContent } from '@/lib/content';
 import styles from './page.module.scss';
 
-export default function HomePage() {
-  const [expanded, setExpanded] = useState(false);
-  const { subtitle, bio } = useHeroData('home');
+// Render on each request so admin edits show up immediately.
+export const dynamic = 'force-dynamic';
 
-  const [bioIntro, bioFull] = (bio || '').split('||'); // Optional: use || to split intro/full
+export const metadata = { alternates: { canonical: '/' } };
+
+export default async function HomePage() {
+  const [{ subtitle, bio }, posts] = await Promise.all([
+    getHeroContent('home'),
+    getBlogPosts(),
+  ]);
+
+  const [bioIntro, bioFull] = (bio || '').split('||'); // use || to split intro/full
 
   return (
     <main className={styles.home}>
@@ -25,22 +30,13 @@ export default function HomePage() {
 
       <hr className={styles.divider} />
 
-      <section className={styles.bioSection}>
-        <p className={styles.bio}>
-          {bioIntro}
-          {expanded && bioFull && ' ' + bioFull}
-        </p>
-        {bioFull && (
-          <button
-            className={styles.readMore}
-            onClick={() => setExpanded((prev) => !prev)}
-          >
-            → {expanded ? 'Read Less' : 'Read More'}
-          </button>
-        )}
-      </section>
+      <ExpandableBio
+        intro={bioIntro}
+        full={bioFull?.trim()}
+        classNames={{ section: styles.bioSection, bio: styles.bio, readMore: styles.readMore }}
+      />
 
-      <FeaturedCard />
+      <FeaturedCard post={posts[0]} />
     </main>
   );
 }

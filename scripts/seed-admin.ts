@@ -1,3 +1,4 @@
+// scripts/seed-admin.ts
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import { hash } from "bcryptjs";
@@ -5,8 +6,12 @@ import { hash } from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = (process.env.SEED_ADMIN_EMAIL || "drcodezenna@gmail.com").toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD || "AeX4782straw!";
+  const email = (process.env.SEED_ADMIN_EMAIL || "").toLowerCase().trim();
+  const password = process.env.SEED_ADMIN_PASSWORD || "";
+  if (!email || !password) {
+    console.error("Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD before running this script.");
+    process.exit(1);
+  }
   const passwordHash = await hash(password, 12);
 
   await prisma.user.upsert({

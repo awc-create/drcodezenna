@@ -22,7 +22,18 @@ export default function TeachingCard({
   onClick,
 }: TeachingCardProps) {
   return (
-    <div className={styles.card} onClick={onClick}>
+    <div
+      className={styles.card}
+      onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+    >
       <h3>{title}</h3>
       <p className={styles.meta}>
         {school} · {year} · {type}

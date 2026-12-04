@@ -3,6 +3,7 @@ import * as React from 'react';
 import { render } from '@react-email/render';
 import { resend, RESEND_FROM } from '@/lib/resend';
 import WelcomeEmail from '@/emails/WelcomeEmail';
+import { logoUrl, unsubscribeUrl as buildUnsubscribeUrl } from '@/lib/siteUrl';
 
 type Args = { to: string; name?: string; unsubscribeToken?: string };
 type Result = { id?: string; skipped?: true };
@@ -10,16 +11,12 @@ type Result = { id?: string; skipped?: true };
 export async function sendWelcomeEmail({ to, name, unsubscribeToken }: Args): Promise<Result> {
   if (!resend) return { skipped: true };
 
-  const site = process.env.SITE_URL || 'http://localhost:3000';
-  const unsubscribeUrl =
-    unsubscribeToken
-      ? `${site}/unsubscribe?t=${encodeURIComponent(unsubscribeToken)}`
-      : `${site}/unsubscribe?email=${encodeURIComponent(to)}`;
+  const unsubscribeUrl = buildUnsubscribeUrl({ token: unsubscribeToken, email: to });
 
   const html = await render(
     <WelcomeEmail
       name={name}
-      logoUrl={`${site}/assets/drcode-logo.png`}
+      logoUrl={logoUrl()}
       unsubscribeUrl={unsubscribeUrl}
     />
   );

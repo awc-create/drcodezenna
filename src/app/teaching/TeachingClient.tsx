@@ -1,62 +1,51 @@
- 'use client';
+'use client';
 
-import { useEffect, useState } from 'react';
-import HeroHeader from '@/components/hero/HeroHeader';
-import FeaturedCard from '@/components/home/FeaturedCard';
+import { useState } from 'react';
 import TeachingCard from '@/components/teaching/TeachingCard';
 import Lightbox from '@/components/shared/Lightbox';
 import styles from './Teaching.module.scss';
-import { useHeroData } from '@/hooks/useHeroData';
 import type { TeachingPost } from '@/types';
-import { getAllTeachingPosts } from '@/utils/api';
 
-export default function TeachingClient() {
-  const [lessons, setLessons] = useState<TeachingPost[]>([]);
+const ITEMS_PER_PAGE = 3;
+
+// Lessons come from the server, already sorted. Every card is in the HTML;
+// cards outside the current page are hidden, so search engines still see them.
+export default function TeachingClient({ lessons }: { lessons: TeachingPost[] }) {
   const [activeLesson, setActiveLesson] = useState<TeachingPost | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 3;
 
-  const { subtitle } = useHeroData('teaching');
-
-  // Load real teaching posts OR 4 fallbacks if none exist
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const data = await getAllTeachingPosts(); // returns real or fallback
-      const sorted = [...data].sort((a, b) => Number(b.year) - Number(a.year));
-      if (!cancelled) setLessons(sorted);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const handleCardClick = (lesson: TeachingPost) => setActiveLesson(lesson);
-  const closeLightbox = () => setActiveLesson(null);
-
-  const totalPages = Math.ceil(lessons.length / itemsPerPage) || 1;
-  const startIdx = (currentPage - 1) * itemsPerPage;
-  const paginatedLessons = lessons.slice(startIdx, startIdx + itemsPerPage);
+  const totalPages = Math.ceil(lessons.length / ITEMS_PER_PAGE) || 1;
+  const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIdx = startIdx + ITEMS_PER_PAGE;
 
   return (
-    <main className={styles.home}>
-      <HeroHeader title="TEACHING" subtitle={subtitle} />
-
-      <hr className={styles.divider} />
-
+    <>
       <section className={styles.cardSection}>
-        {paginatedLessons.map((lesson) => (
-          <TeachingCard
-            key={lesson.id}
-            title={lesson.title}
-            school={lesson.school}
-            year={lesson.year}
-            type={lesson.type}
-            tags={lesson.tags}
-            description={lesson.description}
-            onClick={() => handleCardClick(lesson)}
-          />
-        ))}
+        {lessons.map((lesson, i) =>
+          i >= startIdx && i < endIdx ? (
+            <TeachingCard
+              key={lesson.id}
+              title={lesson.title}
+              school={lesson.school}
+              year={lesson.year}
+              type={lesson.type}
+              tags={lesson.tags}
+              description={lesson.description}
+              onClick={() => setActiveLesson(lesson)}
+            />
+          ) : (
+            <div key={lesson.id} hidden>
+              <TeachingCard
+                title={lesson.title}
+                school={lesson.school}
+                year={lesson.year}
+                type={lesson.type}
+                tags={lesson.tags}
+                description={lesson.description}
+              />
+            </div>
+          )
+        )}
       </section>
 
       {totalPages > 1 && (
@@ -79,12 +68,8 @@ export default function TeachingClient() {
         </div>
       )}
 
-      <section className={styles.featured}>
-        <FeaturedCard />
-      </section>
-
       {activeLesson && (
-        <Lightbox onClose={closeLightbox}>
+        <Lightbox onClose={() => setActiveLesson(null)}>
           <div className={styles.lightboxContent}>
             <h2>{activeLesson.title}</h2>
             <p className={styles.meta}>
@@ -95,6 +80,6 @@ export default function TeachingClient() {
           </div>
         </Lightbox>
       )}
-    </main>
+    </>
   );
 }

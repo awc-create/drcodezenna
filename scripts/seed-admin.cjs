@@ -4,8 +4,8 @@ const bcrypt = require("bcryptjs");
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = (process.env.SEED_ADMIN_EMAIL || "admin@example.com").toLowerCase().trim();
-  const password = process.env.SEED_ADMIN_PASSWORD || "ChangeMeNow!";
+  const email = (process.env.SEED_ADMIN_EMAIL || "").toLowerCase().trim();
+  const password = process.env.SEED_ADMIN_PASSWORD || "";
   if (!email || !password) {
     console.error("Missing SEED_ADMIN_EMAIL or SEED_ADMIN_PASSWORD");
     process.exit(1);

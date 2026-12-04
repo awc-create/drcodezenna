@@ -1,6 +1,7 @@
 // src/app/api/cron/notify-blog/route.ts
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { blogPostUrl } from '@/lib/siteUrl';
 import { sendNotificationEmail } from '@/lib/email/sendNotificationEmail';
 import { RESEND_ENABLED } from '@/lib/resend';
 
@@ -20,10 +21,9 @@ function chunk<T>(arr: T[], size: number): T[][] {
 
 export async function GET(req: Request) {
   try {
-    // Optional: protect the endpoint with a header secret
-    if (CRON_SECRET) {
-      const header = req.headers.get('x-cron-secret');
-      if (header !== CRON_SECRET) return unauthorized();
+    // Require the cron secret. If CRON_SECRET is not set, the endpoint stays closed.
+    if (!CRON_SECRET || req.headers.get('x-cron-secret') !== CRON_SECRET) {
+      return unauthorized();
     }
 
     if (!RESEND_ENABLED) {
@@ -44,7 +44,7 @@ export async function GET(req: Request) {
     }
 
     const subs = await prisma.subscriber.findMany({
-      where: { interests: { has: 'Blog' } },
+      where: { unsubscribedAt: null, interests: { has: 'Blog' } },
       select: { email: true },
     });
 
@@ -58,7 +58,7 @@ export async function GET(req: Request) {
           subject: `New Blog Post: ${post.title}`,
           postTitle: post.title,
           postType: 'Blog',
-          postUrl: `https://dr-oderacode.com/blog/${post.id}`, // swap to slug if you have it
+          postUrl: blogPostUrl(post.id),
         });
 
         if (result && 'error' in result && result.error) {

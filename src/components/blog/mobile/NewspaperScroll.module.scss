@@ -1,58 +1,69 @@
 .mobileNewspaper {
-  background: #fefefe;
-  padding: 2rem 1rem;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0.5rem 0 1rem;
   font-family: 'Playfair Display', serif;
   line-height: 1.6;
   color: #111;
-  background-image: url('/assets/paper-texture.jpg'); // optional texture
-  background-size: cover;
-}
-
-.stickyHeader {
-  position: sticky;
-  top: 0;
-  background: #fefefe;
-  padding: 1rem 0;
-  font-size: 1.4rem;
-  font-weight: bold;
-  border-bottom: 1px solid #ccc;
-  z-index: 10;
-  text-align: center;
 }
 
 .articlePreview {
-  margin-bottom: 3rem;
-  border-bottom: 1px dotted #999;
-  padding-bottom: 2rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid #111;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.35rem;
+  }
+
+  button {
+    display: block;
+    clear: both;
+    margin-top: 0.75rem;
+    padding: 0.4rem 0;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
 }
 
-.articlePreview h3 {
-  font-size: 1.25rem;
-  margin-bottom: 0.25rem;
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: 1rem;
+  border: 1px solid #ddd;
 }
 
 .articleMeta {
-  font-size: 0.85rem;
-  color: #777;
-  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: #555;
+  margin-bottom: 0.75rem;
   font-style: italic;
 }
 
-.dropCap::first-letter {
-  float: left;
-  font-size: 3rem;
-  line-height: 1;
-  padding-right: 0.25rem;
-  color: #555;
-  font-weight: bold;
-}
+.dropCap {
+  font-size: 1.05rem;
+  color: #222;
 
-.articlePreview button {
-  margin-top: 1rem;
-  background: none;
-  border: none;
-  color: #005;
-  font-weight: 500;
-  text-decoration: underline;
-  cursor: pointer;
+  &::first-letter {
+    float: left;
+    font-size: 2.8rem;
+    line-height: 0.9;
+    padding: 0.25rem 0.4rem 0 0;
+    font-weight: 700;
+  }
 }

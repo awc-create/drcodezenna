@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { Toaster } from 'sonner'; // ✅ Add this
 import '@uploadthing/react/styles.css';
+import { SITE_URL } from "@/lib/siteUrl";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -11,9 +12,21 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
+
 export const metadata: Metadata = {
-  title: "Dr. Code | Odera Ezenna",
-  description: "Crafted in language, carried by purpose.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Dr. Code | Odera Ezenna",
+    template: "%s | Dr. Code",
+  },
+  description:
+    "Dr. Odera Ezenna (Dr. Code): writer, educator and academic. Biography, teaching, and the Dr Codes Times blog.",
+  openGraph: {
+    type: "website",
+    siteName: "Dr. Code",
+    url: "/",
+    images: ["/assets/drcode-logo.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

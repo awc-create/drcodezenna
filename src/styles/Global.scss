@@ -10,9 +10,9 @@ html {
 
 :root {
   --color-bg: #ffffff;
-  --color-text: #333333;
-  --color-primary: #2c3e50;
-  --color-accent: #007bff;
+  --color-text: #1a1a1a;
+  --color-primary: #111111;
+  --color-accent: #111111;
   --color-bg-light: #fafafa;
   --color-overlay: rgba(0, 0, 0, 0.35);
 
@@ -70,6 +70,12 @@ main {
   flex: 1;
 }
 
+/* Visible keyboard focus everywhere, in the site's black ink */
+:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
 /* ======================= */
 /* 🌟 SCROLLBAR STYLING    */
 /* ======================= */
@@ -80,11 +86,11 @@ main {
   background: var(--color-bg-light);
 }
 ::-webkit-scrollbar-thumb {
-  background-color: var(--color-primary);
+  background-color: #c4c4c4;
   border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-accent);
+  background-color: #888;
 }
 
 /* ======================= */

@@ -2,7 +2,8 @@ import FaqClient from "./FaqClient";
 
 export const metadata = {
   title: "FAQs",
-  description: "Get answers to common questions about our services.",
+  alternates: { canonical: "/faq/" },
+  description: "Answers to common questions about Dr. Odera Ezenna, teaching, the blog and the newsletter.",
 };
 
 export default function FaqPage() {

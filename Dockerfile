@@ -6,18 +6,10 @@ WORKDIR /app
 FROM node:22-alpine AS deps
 WORKDIR /app
 RUN corepack enable && apk add --no-cache libc6-compat
-COPY package.json ./
-COPY yarn.lock* pnpm-lock.yaml* package-lock.json* ./
-RUN \
-  if [ -f yarn.lock ]; then \
-    yarn install --immutable --production=false; \
-  elif [ -f pnpm-lock.yaml ]; then \
-    corepack pnpm install --frozen-lockfile --prod=false; \
-  elif [ -f package-lock.json ]; then \
-    npm ci --include=dev; \
-  else \
-    echo "No lockfile found; aborting for reproducibility." && exit 1; \
-  fi
+COPY package.json yarn.lock ./
+# yarn.lock is the project's only lockfile (Yarn 1). --frozen-lockfile fails the
+# build if package.json and yarn.lock disagree, instead of silently re-resolving.
+RUN yarn install --frozen-lockfile --production=false
 
 # ---- builder: prisma generate + next build (standalone) ----
 FROM node:22-alpine AS builder
@@ -31,24 +23,10 @@ RUN ls -la src || true \
  && (test -f src/middleware.ts && echo "✅ Found src/middleware.ts" || (echo "❌ Missing src/middleware.ts"; exit 1))
 
 # Prisma client
-RUN \
-  if [ -f yarn.lock ]; then \
-    yarn prisma:generate; \
-  elif [ -f pnpm-lock.yaml ]; then \
-    corepack pnpm prisma:generate; \
-  else \
-    npm run prisma:generate; \
-  fi
+RUN yarn prisma:generate
 
 # Build Next.js (standalone)
-RUN \
-  if [ -f yarn.lock ]; then \
-    yarn build; \
-  elif [ -f pnpm-lock.yaml ]; then \
-    corepack pnpm build; \
-  else \
-    npm run build; \
-  fi
+RUN yarn build
 
 # 🔎 Print middleware manifest to CI logs
 RUN node -e "const fs=require('fs');const p='.next/server/middleware-manifest.json'; console.log('\\n=== middleware-manifest ==='); console.log(fs.existsSync(p)?fs.readFileSync(p,'utf8'):'(missing)'); console.log('===========================\\n')"

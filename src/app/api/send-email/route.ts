@@ -1,8 +1,10 @@
 // src/app/api/send-email/route.ts
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { blogPostUrl, teachingPostUrl, unsubscribeUrl } from '@/lib/siteUrl';
 import { sendWeeklyDigestEmail } from '@/lib/email/sendWeeklyDigestEmail';
 import { RESEND_ENABLED } from '@/lib/resend';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 export const runtime = 'nodejs';
 
@@ -10,6 +12,8 @@ type Interest = 'Blog' | 'Teaching';
 
 export async function POST(req: Request) {
   try {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     const body = await req.json();
 
     const interests: Interest[] = Array.isArray(body?.interests) ? body.interests : [];
@@ -55,9 +59,8 @@ export async function POST(req: Request) {
         : Promise.resolve([] as { id: string; title: string }[]),
     ]);
 
-    const site = process.env.SITE_URL || 'http://localhost:3000';
-    const blogItems = blogs.map(b => ({ title: b.title, url: `${site}/blog/${b.id}` }));
-    const teachingItems = teachings.map(t => ({ title: t.title, url: `${site}/teaching/${t.id}` }));
+    const blogItems = blogs.map(b => ({ title: b.title, url: blogPostUrl(b.id) }));
+    const teachingItems = teachings.map(t => ({ title: t.title, url: teachingPostUrl(t.id) }));
 
     // If email disabled, return a dry-run payload
     if (!RESEND_ENABLED) {
@@ -76,7 +79,7 @@ export async function POST(req: Request) {
       periodLabel,
       blogPosts: blogItems,
       teachingPosts: teachingItems,
-      unsubscribeUrl: `${site}/unsubscribe`,
+      unsubscribeUrl: unsubscribeUrl(),
     });
 
     if ('error' in result) return NextResponse.json(result, { status: 500 });

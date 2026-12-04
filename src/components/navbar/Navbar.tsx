@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import styles from "./Navbar.module.scss";
 import { NAV_LINKS } from "@/config/menu.config";
@@ -9,28 +10,26 @@ import { NAV_LINKS } from "@/config/menu.config";
 export default function Navbar() {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close the phone menu whenever the page changes.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   const isLinkActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
-  const getFormattedDate = () => {
-    const now = new Date();
-    return now.toLocaleDateString("en-US", {
-      year: "2-digit",
-      month: "2-digit",
-      day: "2-digit",
+  // Newspaper-style dateline, e.g. "Thursday, 3 December 2026".
+  const getFormattedDate = () =>
+    new Date().toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
     });
-  };
 
-  const getPageLabel = () => {
-    const segments = pathname.split("/").filter(Boolean);
-    if (segments.length === 0) return "Home";
-    const formatted = segments.map((segment) => {
-      const clean = segment.replace(/-/g, " ");
-      return clean.charAt(0).toUpperCase() + clean.slice(1);
-    });
-    return formatted.join(" / ");
-  };
+  const tagline = "Crafted in language, carried by purpose";
 
   return (
     <nav className={styles.navbar}>
@@ -42,31 +41,52 @@ export default function Navbar() {
       <div className={styles.titleRow}>
         {/* Desktop/Tablet: date | logo | page label */}
         {/* Mobile: logo on its own row, then date left / page right */}
-        <span className={styles.date}>{getFormattedDate()}</span>
+        <span className={styles.date} suppressHydrationWarning>
+          {getFormattedDate()}
+        </span>
 
-        <Link href="/" className={styles.siteTitle} aria-label="Go to homepage">
+        <Link href="/" className={styles.siteTitle} aria-label="Dr. Code, go to homepage">
           <Image
-            src="/assets/drcode-logo.png"
-            alt="Dr. Code Logo"
-            width={160}
-            height={40}
+            src="/assets/drcode-logo-sm.png"
+            alt="Dr. Code"
+            width={240}
+            height={95}
             priority
           />
         </Link>
 
-        <span className={styles.homeLabel}>{getPageLabel()}</span>
+        <span className={styles.homeLabel}>{tagline}</span>
 
-        {/* Mobile-only row for date + page label */}
+        {!isAdmin && (
+          <button
+            type="button"
+            className={styles.menuButton}
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className={styles.menuIcon} data-open={menuOpen ? "1" : "0"} aria-hidden />
+            <span className={styles.menuText}>Menu</span>
+          </button>
+        )}
+
+        {/* Mobile-only dateline under the logo */}
         <div className={styles.metaRow}>
-          <span className={styles.date}>{getFormattedDate()}</span>
-          <span className={styles.homeLabel}>{getPageLabel()}</span>
+          <span className={styles.date} suppressHydrationWarning>
+            {getFormattedDate()}
+          </span>
         </div>
       </div>
 
       <div className={styles.navBorder} />
 
       {!isAdmin && (
-        <div className={styles.navLinks}>
+        <div
+          id="site-menu"
+          className={styles.navLinks}
+          data-open={menuOpen ? "1" : "0"}
+        >
         {NAV_LINKS.map((link) => {
           if ("external" in link && link.external) {
             return (
@@ -87,7 +107,8 @@ export default function Navbar() {
             <Link
               key={link.slug}
               href={href}
-              className={isLinkActive(href) ? styles.active : ""}
+              className={(link.slug === "" ? pathname === "/" : isLinkActive(href)) ? styles.active : ""}
+              aria-current={(link.slug === "" ? pathname === "/" : isLinkActive(href)) ? "page" : undefined}
             >
               {link.label}
             </Link>

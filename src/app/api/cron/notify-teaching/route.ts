@@ -1,6 +1,7 @@
 // src/app/api/cron/notify-teaching/route.ts
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { teachingPostUrl } from '@/lib/siteUrl';
 import { sendNotificationEmail } from '@/lib/email/sendNotificationEmail';
 import { RESEND_ENABLED } from '@/lib/resend';
 
@@ -20,9 +21,9 @@ function chunk<T>(arr: T[], size: number): T[][] {
 
 export async function GET(req: Request) {
   try {
-    if (CRON_SECRET) {
-      const header = req.headers.get('x-cron-secret');
-      if (header !== CRON_SECRET) return unauthorized();
+    // Require the cron secret. If CRON_SECRET is not set, the endpoint stays closed.
+    if (!CRON_SECRET || req.headers.get('x-cron-secret') !== CRON_SECRET) {
+      return unauthorized();
     }
 
     if (!RESEND_ENABLED) {
@@ -43,7 +44,7 @@ export async function GET(req: Request) {
     }
 
     const subs = await prisma.subscriber.findMany({
-      where: { interests: { has: 'Teaching' } },
+      where: { unsubscribedAt: null, interests: { has: 'Teaching' } },
       select: { email: true },
     });
 
@@ -57,7 +58,7 @@ export async function GET(req: Request) {
           subject: `New Teaching Post: ${post.title}`,
           postTitle: post.title,
           postType: 'Teaching',
-          postUrl: `https://dr-oderacode.com/teaching/${post.id}`,
+          postUrl: teachingPostUrl(post.id),
         });
 
         if (result && 'error' in result && result.error) {

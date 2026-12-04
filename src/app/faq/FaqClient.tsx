@@ -3,68 +3,42 @@
 import { useState } from "react";
 import styles from "./Faq.module.scss";
 
+// Written from what the site itself says. Edit freely as real questions come in.
 const faqs = [
   {
-    question: "What services do you offer?",
-    answer: "We offer full-stack web development, e-commerce solutions, SEO, and branding."
-  },
-  {
-    question: "How long does it take to build a site?",
-    answer: "It depends on complexity, but typically between 2-6 weeks."
-  },
-  {
-    question: "Do you provide support after launch?",
-    answer: "Absolutely. We offer maintenance plans and technical support."
-  },
-  {
-    question: "Can I request custom features?",
-    answer: "Yes, we specialize in tailored solutions that meet your unique needs."
-  },
-  {
-    question: "What does the Web Dev Wizard CLI actually generate?",
+    question: "Who is Dr. Odera Ezenna?",
     answer:
-      "It scaffolds a full Next.js 15 project with TypeScript, SCSS, a modern responsive layout, a navbar, footer, optional e-commerce components, and a sitemap. It also installs all required dependencies like react-icons, sass, and lottie-react."
+      "Dr. Odera Ezenna, also known as Dr. Code, is a writer, editor and educator whose work sits where education and writing meet. The Biography page and CV have the full story.",
   },
   {
-    question: "How do I add more navigation links during setup?",
-    answer:
-      "When prompted during the wizard, you can enter additional page names separated by commas. These will be auto-created with boilerplate content and added to the navigation config."
+    question: "Where can I find the CV?",
+    answer: "Use the CV link in the menu at the top of every page. It opens the latest CV as a PDF.",
   },
   {
-    question: "Why is `Cart` and `Login` not in the menu config?",
+    question: "What does Dr. Ezenna teach?",
     answer:
-      "They are intentionally excluded from the navigation menu because they are rendered as icons when `isEcommerce` is enabled. Their functionality lives in the Navbar component logic."
+      "The Teaching page lists courses, seminars and workshops. Select any card to read more about it.",
   },
   {
-    question: "Can I run this CLI from anywhere?",
+    question: "Can I invite Dr. Ezenna to speak, teach or edit?",
     answer:
-      "Yes. As long as Node.js and Yarn are installed, you can run it from any terminal using `node web-dev-wizard.mjs`. Just make sure the `template/` folder exists beside it."
+      "Yes. Send a short note through the Contact page with what you have in mind, the dates and the audience, and you will get a reply.",
   },
   {
-    question: "What happens if I choose E-commerce mode?",
+    question: "What is Dr Codes Times?",
     answer:
-      "The CLI will copy e-commerce specific components and pages (like CartIcon, LoginButton, and checkout templates) into your project. These are lazily loaded and don’t interfere with static sites."
+      "It is the blog, laid out like a newspaper. On a computer you can turn its pages; on a phone the articles are listed one after another.",
   },
   {
-    question: "I got a module not found error after setup. What do I do?",
+    question: "How do I get new posts by email?",
     answer:
-      "This usually happens if a dependency like `sass` or `lottie-react` wasn’t installed properly. Just run `yarn` or `yarn add` manually in your project folder to fix it."
+      "Fill in the Stay updated box on the home page and choose Blog, Teaching or both. You will get an email when something new is published.",
   },
   {
-    question: "Can I re-run the wizard inside an existing project?",
+    question: "How do I unsubscribe?",
     answer:
-      "It's recommended to use the wizard in a clean directory. It deletes and overwrites certain folders, so running it in an existing project might cause data loss."
+      "Every email has an unsubscribe link at the bottom. One click and you will stop receiving updates.",
   },
-  {
-    question: "Where can I customize the generated layout?",
-    answer:
-      "You can modify `src/app/layout.tsx` for the layout structure, or tweak SCSS styles in `src/styles/Global.scss` and component-specific modules."
-  },
-  {
-    question: "How are the navigation links managed?",
-    answer:
-      "They are auto-generated into `src/config/menu.config.ts` based on your wizard choices. This config is consumed by the Navbar to render links."
-  }
 ];
 
 export default function FaqClient() {
@@ -77,10 +51,15 @@ export default function FaqClient() {
   return (
     <div className={styles.wrapper}>
       <h1>Frequently Asked Questions</h1>
+      <p className={styles.lede}>Quick answers about the site, teaching and the newsletter.</p>
       <div className={styles.accordion}>
         {faqs.map((item, index) => (
           <div key={index} className={styles.item}>
-            <button className={styles.question} onClick={() => toggle(index)}>
+            <button
+              className={styles.question}
+              onClick={() => toggle(index)}
+              aria-expanded={openIndex === index}
+            >
               {item.question}
               <span className={styles.icon}>{openIndex === index ? "−" : "+"}</span>
             </button>

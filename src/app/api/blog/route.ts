@@ -1,8 +1,11 @@
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 export async function POST(req: Request) {
   try {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     const body = await req.json();
     const { title, summary, content, image } = body;
 

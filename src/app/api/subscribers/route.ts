@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { randomBytes } from 'crypto';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 export const runtime = 'nodejs';
 
@@ -12,7 +13,11 @@ function bad(status: number, error: string) {
   return NextResponse.json({ error }, { status });
 }
 
+// Admin only: the full subscriber list (emails, names, locations).
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const subscribers = await prisma.subscriber.findMany({
     orderBy: { subscribedAt: 'desc' },
   });
@@ -44,9 +49,28 @@ export async function POST(req: Request) {
 
     const unsubscribeToken = randomBytes(24).toString('hex');
 
-    const sub = await prisma.subscriber.create({
-      data: { email, name, interests, location, unsubscribeToken },
-    });
+    // Someone who unsubscribed earlier keeps their row (email is unique), so
+    // signing up again reactivates it instead of failing on the unique email.
+    const existing = await prisma.subscriber.findUnique({ where: { email } });
+    if (existing && !existing.unsubscribedAt) {
+      return bad(409, 'This email is already subscribed.');
+    }
+
+    const sub = existing
+      ? await prisma.subscriber.update({
+          where: { id: existing.id },
+          data: {
+            name,
+            interests,
+            location,
+            unsubscribeToken,
+            unsubscribedAt: null,
+            subscribedAt: new Date(),
+          },
+        })
+      : await prisma.subscriber.create({
+          data: { email, name, interests, location, unsubscribeToken },
+        });
 
     // Send welcome email (tokenized unsubscribe). Never fail the subscription if email fails.
     try {

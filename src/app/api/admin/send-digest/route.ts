@@ -1,12 +1,16 @@
 // src/app/api/admin/send-digest/route.ts
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { blogPostUrl, teachingPostUrl, unsubscribeUrl } from '@/lib/siteUrl';
 import { sendWeeklyDigestEmail } from '@/lib/email/sendWeeklyDigestEmail';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 type Interest = 'Blog' | 'Teaching';
 
 export async function POST(req: Request) {
   try {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     const body = await req.json();
     const interests: Interest[] = Array.isArray(body?.interests) ? body.interests : [];
     const subject: string = String(body?.subject || '').trim();
@@ -22,12 +26,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Select at least one blog or teaching item' }, { status: 400 });
     }
 
-    // audience
-    const subs = await prisma.subscriber.findMany();
-    const to = subs
-      .filter(s => Array.isArray(s.interests) && s.interests.some(i => interests.includes(i as Interest)))
-      .map(s => s.email)
-      .filter(Boolean);
+    // audience: still subscribed + has at least one of the selected interests
+    const subs = await prisma.subscriber.findMany({
+      where: { unsubscribedAt: null, interests: { hasSome: interests } },
+      select: { email: true },
+    });
+    const to = Array.from(new Set(subs.map(s => s.email).filter(Boolean)));
 
     if (to.length === 0) return NextResponse.json({ error: 'No subscribers match the selected audience' }, { status: 400 });
 
@@ -41,9 +45,8 @@ export async function POST(req: Request) {
         : Promise.resolve([] as { id: string; title: string }[]),
     ]);
 
-    const site = process.env.SITE_URL || 'https://drcodezenna.com';
-    const blogItems = blogs.map(b => ({ title: b.title, url: `${site}/blog/${b.id}` }));
-    const teachingItems = teachings.map(t => ({ title: t.title, url: `${site}/teaching/${t.id}` }));
+    const blogItems = blogs.map(b => ({ title: b.title, url: blogPostUrl(b.id) }));
+    const teachingItems = teachings.map(t => ({ title: t.title, url: teachingPostUrl(t.id) }));
 
     const result = await sendWeeklyDigestEmail({
       to,
@@ -52,7 +55,7 @@ export async function POST(req: Request) {
       periodLabel,
       blogPosts: blogItems,
       teachingPosts: teachingItems,
-      unsubscribeUrl: `${site}/unsubscribe`,
+      unsubscribeUrl: unsubscribeUrl(),
     });
 
     if ('error' in result) return NextResponse.json(result, { status: 500 });

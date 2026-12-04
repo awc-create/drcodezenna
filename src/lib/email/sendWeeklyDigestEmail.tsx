@@ -4,12 +4,12 @@
 import * as React from 'react';
 import WeeklyDigestEmail, { DigestItem } from '@/emails/WeeklyDigestEmail';
 import { resend } from '../resend';
+import { logoUrl as siteLogoUrl } from '@/lib/siteUrl';
 
 type SendResult = { skipped: true } | { data: unknown } | { error: string };
 
 const FROM = process.env.RESEND_FROM ?? 'news@drcodezenna.com';
 const REPLY_TO = process.env.RESEND_REPLY_TO ?? undefined;
-const SITE_URL = process.env.SITE_URL ?? 'https://drcodezenna.com';
 const BATCH_SIZE = 50;
 
 function chunk<T>(arr: T[], size: number) {
@@ -43,7 +43,7 @@ export async function sendWeeklyDigestEmail(params: {
       return { skipped: true };
     }
 
-    const logoUrl = `${SITE_URL}/assets/drcode-logo.png`;
+    const logoUrl = siteLogoUrl();
     const batches = chunk(Array.from(new Set(to)), BATCH_SIZE);
     const results = [];
 

@@ -95,3 +95,6 @@ export const FALLBACK_TEACHING: TeachingPost[] = [
     updatedAt: new Date().toISOString(),
   },
 ];
+
+/** True for the placeholder posts above (ids fb-* / ft-*), which have no page of their own. */
+export const isPlaceholderId = (id: string) => id.startsWith('fb-') || id.startsWith('ft-');

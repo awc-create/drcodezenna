@@ -1,7 +1,6 @@
 .home {
   background: white;
   font-family: 'Playfair Display', serif;
-  margin-top: -1.4rem;
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
@@ -166,22 +165,26 @@
   margin-top: 1.5rem;
 
   button {
-    background: #444;
+    background: #111;
     color: white;
-    border: none;
-    padding: 0.5rem 1rem;
+    border: 1px solid #111;
+    padding: 0.55rem 1.1rem;
+    font-family: inherit;
     font-size: 0.95rem;
-    border-radius: 6px;
+    border-radius: 2px;
     cursor: pointer;
-    transition: background 0.3s;
+    transition: background 0.2s, color 0.2s;
 
     &:disabled {
-      background: #ccc;
+      background: transparent;
+      color: #999;
+      border-color: #ccc;
       cursor: not-allowed;
     }
 
     &:hover:not(:disabled) {
-      background: #222;
+      background: #fff;
+      color: #111;
     }
   }
 

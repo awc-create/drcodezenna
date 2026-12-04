@@ -2,11 +2,8 @@
 'use client';
 
 import { useState } from 'react';
-import dynamic from 'next/dynamic';
 import styles from './Contact.module.scss';
 
-const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
-import mailAnim from '../../assets/lottie/mail.json'; // same as before
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -52,28 +49,39 @@ export default function ContactClient() {
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.left}>
+      <div className={styles.inner}>
         <h1>Let&apos;s Talk</h1>
-        <p>Drop us a message and we’ll get back to you fast 🚀</p>
+        <p className={styles.lede}>
+          Questions, speaking or teaching invitations, or just a hello. Send me a note and
+          I&apos;ll reply as soon as I can.
+        </p>
 
         <form onSubmit={handleSubmit}>
+          <label htmlFor="contact-name">Name</label>
           <input
+            id="contact-name"
             type="text"
-            placeholder="Your Name"
+            autoComplete="name"
+            placeholder="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
+          <label htmlFor="contact-email">Email</label>
           <input
+            id="contact-email"
             type="email"
-            placeholder="Your Email"
+            autoComplete="email"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
+          <label htmlFor="contact-message">Message</label>
           <textarea
-            placeholder="Your Message"
-            rows={4}
+            id="contact-message"
+            placeholder="What would you like to say?"
+            rows={6}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             required
@@ -84,16 +92,12 @@ export default function ContactClient() {
           </button>
 
           {status === 'success' && (
-            <p className={styles.success}>Message sent! We&apos;ll be in touch soon.</p>
+            <p className={styles.success}>Thank you. Your message is on its way, and I&apos;ll be in touch soon.</p>
           )}
           {status === 'error' && error && (
             <p className={styles.error}>{error}</p>
           )}
         </form>
-      </div>
-
-      <div className={styles.right}>
-        <Lottie animationData={mailAnim} loop autoplay style={{ height: 300 }} />
       </div>
     </div>
   );

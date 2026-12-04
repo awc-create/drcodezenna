@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 type HeroGetResponse =
   | { image: string; subtitle: string; bio: string }
@@ -53,6 +54,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     const { image, subtitles, bios } = (await req.json()) as HeroPostBody;
 
     if (
