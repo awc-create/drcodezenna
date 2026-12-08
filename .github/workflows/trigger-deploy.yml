@@ -19,21 +19,51 @@ jobs:
     steps:
       - name: Apply override on manual runs
         if: github.event_name == 'workflow_dispatch' && inputs.override_branch != ''
-        run: echo "SEND_BRANCH=${{ inputs.override_branch }}" >> $GITHUB_ENV
+        env:
+          OVERRIDE_BRANCH: ${{ inputs.override_branch }}
+        run: echo "SEND_BRANCH=${OVERRIDE_BRANCH}" >> "$GITHUB_ENV"
 
       - name: Debug
         run: |
-          echo "Branch:      ${{ env.SEND_BRANCH }}"
-          echo "Target CICD: ${{ env.TARGET_REPO }}"
+          echo "Repo:        ${{ github.repository }}"
+          echo "Branch:      ${SEND_BRANCH}"
+          echo "Target CICD: ${TARGET_REPO}"
 
       - name: Send Deployment Trigger
+        env:
+          # Must hold the same value as DISPATCH_SHARED_KEY in the CICD repo.
+          # The CICD "detect" job rejects any dispatch without a matching deploy_key.
+          DISPATCH_SHARED_KEY: ${{ secrets.DISPATCH_SHARED_KEY }}
+          PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+          SHA: ${{ github.sha }}
         run: |
-          curl -sS -X POST \
-            -H "Authorization: token ${{ secrets.PERSONAL_ACCESS_TOKEN }}" \
+          set -euo pipefail
+          [ -n "${DISPATCH_SHARED_KEY:-}" ] || {
+            echo "::error::Secret DISPATCH_SHARED_KEY is empty or missing in this repo (Settings → Secrets and variables → Actions). It must match DISPATCH_SHARED_KEY in ${TARGET_REPO}."
+            exit 1
+          }
+          [ -n "${PERSONAL_ACCESS_TOKEN:-}" ] || {
+            echo "::error::Secret PERSONAL_ACCESS_TOKEN is empty or missing in this repo."
+            exit 1
+          }
+
+          # Build the JSON with jq so no value can break the payload.
+          jq -n \
+            --arg deploy_key "$DISPATCH_SHARED_KEY" \
+            --arg repository "$REPOSITORY" \
+            --arg repository_name "$REPOSITORY_NAME" \
+            --arg branch "$SEND_BRANCH" \
+            --arg sha "$SHA" \
+            '{event_type:"deploy",client_payload:{deploy_key:$deploy_key,repository:$repository,repository_name:$repository_name,branch:$branch,sha:$sha}}' \
+            > payload.json
+
+          # --fail-with-body: a rejected dispatch (bad token, wrong repo) now fails this job.
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: token ${PERSONAL_ACCESS_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
-            --data '{"event_type":"deploy","client_payload":{
-              "repository":"${{ github.repository }}",
-              "repository_name":"${{ github.event.repository.name }}",
-              "branch":"'"${{ env.SEND_BRANCH }}"'"
-            }}' \
-            https://api.github.com/repos/${{ env.TARGET_REPO }}/dispatches
+            --data @payload.json \
+            "https://api.github.com/repos/${TARGET_REPO}/dispatches"
+          rm -f payload.json
+          echo "✅ Dispatch sent to ${TARGET_REPO} for ${REPOSITORY}@${SEND_BRANCH}"
